@@ -1,0 +1,6 @@
+Full trace peak 11.830 A
+switch=0 interval=1 Vin=101.522 I=9.978 Pin=1012.984 Pout=997.197 eff=98.442% peak=10.596 A
+switch=0 interval=2 Vin=99.159 I=5.958 Pin=590.796 Pout=584.123 eff=98.871% peak=6.555 A
+Full trace peak 12.050 A
+switch=1 interval=1 Vin=101.520 I=9.979 Pin=1012.983 Pout=997.199 eff=98.442% peak=11.109 A
+switch=1 interval=2 Vin=99.158 I=5.958 Pin=590.796 Pout=584.121 eff=98.870% peak=7.090 A
