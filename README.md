@@ -1,4 +1,20 @@
 # SolarGrid-MK13
+
+**1 kW PV boost converter**
+
+Simulink model with MPPT and irradiance sweeps.
+
+![Project output](response.png)
+
+Simulation only; no physical converter test.
+
+## Project files
+
+[Simulink model](SolarGrid.slx) · [MATLAB scripts](plant.m) · [Results](sweep.csv) · [Validation](sweep.log)
+
+<details>
+<summary>Technical notes and reproduction instructions</summary>
+
 Abul Bashar Foysal · 1 kW class PV boost study for a 190 V DC sink
 
 Run `matlab -batch "validate_model"` with Simulink R2024a to exercise the saved diagram. Use `matlab -batch "run_study"` in a working copy to generate SolarGrid_candidate.slx from plant.m and refresh the two original traces. The generator leaves SolarGrid.slx intact. The averaged mode uses fractional conduction. Switching mode resolves a 50 kHz period into 20 steps and carries rounding error into the next period to preserve mean duty. The original trace0.csv and trace1.csv columns are time, PV voltage, inductor current, array power, bus voltage, instantaneous output power and requested duty. The 1 ms snapshots alias PWM. Use full-rate means for efficiency.
@@ -32,3 +48,5 @@ Use averages0.csv and averages1.csv for power analysis. Each row averages all 10
 ## Source checks
 
 Install Python 3.12 or later. Run `python -m unittest discover -v` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.
+
+</details>
