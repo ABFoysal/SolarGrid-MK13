@@ -1,41 +1,50 @@
-# SolarGrid-MK13 · PV boost converter and MPPT
+# SolarGrid-MK13 · Solar PV boost converter and MPPT
 
-Two Simulink models compare how a boost converter tracks available solar power as irradiance changes.
+A 1 kW-class photovoltaic model compares averaged and switched boost conversion into a fixed 190 V DC bus as irradiance changes.
 
-## Hardware and software
+**MATLAB · Simulink R2024a**
 
-MATLAB and Simulink R2024a, a synthetic PV curve, a 1 mH inductor and a fixed 190 V DC bus. Python checks the exported data.
+![Direct export of SolarGrid.slx. Sun supplies irradiance and Switching selects the model. The central block implements the plant and tracker.](Images/model.png)
 
-## Working principle
-
-Every 20 ms the controller compares energy with the previous interval and adjusts duty by 0.005. At 0.3 s the irradiance steps to 60%, 80% or remains at 100%.
-
-## System design
-
-The averaged model uses fractional conduction. The switching model resolves each 50 kHz cycle in 20 steps. [Model assumptions](MATLAB/design.md) describe the loss terms and sampling limits.
+*Direct export of SolarGrid.slx. Sun supplies irradiance and Switching selects the model. The central block implements the plant and tracker.*
 
 ## Results
 
-At full irradiance the switching model delivers 997.2 W, tracks 99.94% of the analytical peak and converts 98.44% of PV input power. At 60% irradiance it delivers 584.1 W.
+At reference irradiance the switching model sends 997.20 W to the bus. At 600 W/m² it sends 584.12 W. Tracking compares extracted PV power with the analytical maximum. Conversion compares bus power with extracted PV power.
 
-![Simulated response to a step in irradiance](Results/response.png)
+| Irradiance | PV input | Bus output | MPPT tracking | Conversion |
+|---:|---:|---:|---:|---:|
+| 600 W/m² | 590.80 W | 584.12 W | 99.946% | 98.870% |
+| 800 W/m² | 800.42 W | 789.63 W | 99.945% | 98.652% |
+| 1000 W/m² | 1012.98 W | 997.20 W | 99.944% | 98.442% |
 
-## Project files
+*Switching model, final 80 ms of each 0.6 s run.*
 
-[Model](MATLAB/SolarGrid.slx) · [Plant](MATLAB/plant.m) · [Sweep](Results/sweep.csv) · [Switching averages](Results/averages1.csv) · [Validation](Results/sweep.log)
+![Simulated response to an irradiance step at 0.30 s. Power comparisons use interval averages.](Results/response.png)
 
-## How to run
+*Simulated response to an irradiance step at 0.30 s. Power comparisons use interval averages.*
 
-```powershell
-python -m unittest discover -s Tests -v
-cd MATLAB
-matlab -batch "validate_model"
-```
+## Key specifications
 
-The MATLAB command runs six cases and refreshes the sweep and averages. Use the 1 ms averages for power analysis. Instantaneous snapshots can alias the switching waveform.
+| Parameter | Design basis |
+|---|---|
+| Array at reference | 120 V open circuit, 10.5 A short circuit |
+| Boost stage | 1 mH with 90 mΩ winding resistance, 470 µF input |
+| Switching | 50 kHz with 1 µs integration steps |
+| Control | 20 ms perturbation interval, duty step 0.005, limits 0.30–0.70 |
 
-## Validation status and limitations
+## Working principle
 
-Simulation only. The stiff bus excludes output capacitor dynamics. Switching losses, temperature, startup protection and grid operation are outside this model.
+The tracker reverses its search direction when the latest energy window falls below the previous one. At 102 V input, ideal duty is 1 − 102/190 ≈ 0.463. Limiting nominal ripple to 1 A requires about 0.945 mH. The 1 mH choice gives about 0.945 A peak-to-peak in that approximation.
 
-[Automated checks](.github/workflows/checks.yml) · [Tests](Tests/)
+One PWM cycle spans 20 solver steps. Carrying fractional pulse width forward limits rounding bias. A cloud transient can reverse the search even if the previous duty adjustment helped. Use the last 80 ms of full-rate averages for each comparison. The largest difference in bus power between the two models is under 0.003 W in these cases. See [model equations and limits](MATLAB/design.md).
+
+## Engineering files
+
+[Model](MATLAB/SolarGrid.slx) · [Plant](MATLAB/plant.m) · [Sweep](Results/sweep.csv) · [Switching averages](Results/averages1.csv) · [Validation](Results/sweep.log) · [Tests](Tests/)
+
+[Reproduction instructions](Docs/reproduce.md) · [Automated checks](.github/workflows/checks.yml)
+
+## Verification and limitations
+
+All six Simulink cases and the Python export checks passed. The array is synthetic and the DC sink is ideal. The loss model excludes switching energy and temperature effects. No physical efficiency, inverter or grid connection is claimed.
