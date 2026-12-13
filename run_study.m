@@ -1,8 +1,12 @@
-clearvars
+function run_study
 mdl='SolarGrid';
-if bdIsLoaded(mdl), close_system(mdl,0); end
+assert(~bdIsLoaded(mdl),'Close the open model after saving your work first.');
 load_system('simulink');
-if isfile('SolarGrid.slx'), load_system(mdl); Simulink.BlockDiagram.deleteContents(mdl); else, new_system(mdl); end
+% Build a separate candidate. Never replace the reviewed model in place.
+mdl='SolarGrid_candidate';
+assert(~bdIsLoaded(mdl) && ~isfile([mdl '.slx']),'Move the previous candidate before rebuilding.');
+new_system(mdl)
+cleanup=onCleanup(@() close_system(mdl,0));
 set_param(mdl,'Solver','FixedStepDiscrete','FixedStep','1e-6','StopTime','0.6')
 add_block('simulink/Sources/Step',[mdl '/Sun'],'Time','0.3','Before','1','After','0.6','SampleTime','1e-6','Position',[35 55 75 95])
 add_block('simulink/Sources/Constant',[mdl '/Switching'],'Value','0','SampleTime','1e-6','Position',[35 155 75 185])
@@ -42,4 +46,4 @@ for mode=0:1
 end
 xlabel('Time (s)');legend('Averaged','Switched')
 exportgraphics(f,'response.png')
-close_system(mdl,0);
+end

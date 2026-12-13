@@ -1,7 +1,7 @@
 # SolarGrid-MK13
 Abul Bashar Foysal · 1 kW class PV boost study for a 190 V DC sink
 
-Run `matlab -batch "run_study"` in this folder with Simulink R2024a. The script builds SolarGrid.slx from plant.m, executes two discrete simulations and checks the last 80 ms of each irradiance plateau. The averaged mode uses fractional conduction. Switching mode resolves a 50 kHz period into 20 steps and carries rounding error into the next period to preserve mean duty. CSV columns are time, PV voltage, inductor current, array power, bus voltage, instantaneous output power and requested duty. The 1 ms snapshots alias PWM. Use full-rate means for efficiency.
+Run `matlab -batch "validate_model"` with Simulink R2024a to exercise the saved diagram. Use `matlab -batch "run_study"` in a working copy to generate SolarGrid_candidate.slx from plant.m and refresh the two original traces. The generator leaves SolarGrid.slx intact. The averaged mode uses fractional conduction. Switching mode resolves a 50 kHz period into 20 steps and carries rounding error into the next period to preserve mean duty. The original trace0.csv and trace1.csv columns are time, PV voltage, inductor current, array power, bus voltage, instantaneous output power and requested duty. The 1 ms snapshots alias PWM. Use full-rate means for efficiency.
 
 ![Simulation](response.png)
 
@@ -14,3 +14,21 @@ Nominal duty ≈ 1−102/190 = 0.463. For 1 A ripple, L ≥ Vin D/(f ΔI) = 0.94
 Simulation only. A physical converter would require independently validated isolation, disconnect, precharge, overcurrent shutdown, overvoltage clamping, reverse polarity protection and thermal limits. No grid connection or inverter is modeled.
 
 [Simulink model](SolarGrid.slx) · [Simulation results](simulation.log)
+
+### Tracking versus conversion
+
+[Six simulation runs](sweep.csv) · [Averaged model](averages0.csv) · [Switched model](averages1.csv) · [MATLAB validation output](sweep.log)
+
+Both models start at reference irradiance. At 0.3 s the normalized input changes to 0.6 or 0.8, or remains at 1.0 as a control case. Each row below covers the last 80 ms of the switched run. Tracking compares PV power to the analytical maximum. Conversion compares bus power to PV power.
+
+| Irradiance (W/m²) | Ideal PV (W) | PV (W) | Bus (W) | Tracking | Conversion |
+|---:|---:|---:|---:|---:|---:|
+| 600 | 591.12 | 590.80 | 584.12 | 99.946% | 98.870% |
+| 800 | 800.85 | 800.42 | 789.63 | 99.945% | 98.652% |
+| 1000 | 1013.56 | 1012.98 | 997.20 | 99.944% | 98.442% |
+
+Use averages0.csv and averages1.csv for power analysis. Each row averages all 1000 samples in a 1 ms interval. The older trace files are instantaneous snapshots at a fixed PWM phase. The peak column in sweep.csv spans the entire run, including startup. These results describe a synthetic array and a stiff DC bus. They do not predict field efficiency.
+
+## Source checks
+
+Install Python 3.12 or later. Run `python -m unittest discover -v` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.

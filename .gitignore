@@ -1,3 +1,7 @@
 slprj/
 *.slxc
 *.asv
+__pycache__/
+*.pdb
+*.exe
+SolarGrid_candidate.slx
