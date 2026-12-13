@@ -42,8 +42,8 @@ for mode=0:1
         subplot(4,1,min(j,4));hold on
         plot(t(1:101:end),x(1:101:end,j));ylabel(names{j});grid on
     end
-    writematrix([t(1:1000:end),x(1:1000:end,:)],sprintf('trace%d.csv',mode))
+    writematrix([t(1:1000:end),x(1:1000:end,:)],sprintf('../Results/trace%d.csv',mode))
 end
 xlabel('Time (s)');legend('Averaged','Switched')
-exportgraphics(f,'response.png')
+exportgraphics(f,'../Results/response.png')
 end

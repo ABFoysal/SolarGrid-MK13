@@ -26,7 +26,7 @@ for sw = 0:1
         if sun==0.6
             tab = array2table([(0:599)' avg], 'VariableNames', ...
                 {'start_ms','vin_V','inductor_A','pv_W','bus_V','output_W','duty'});
-            writetable(tab,sprintf('averages%d.csv',sw));
+            writetable(tab,sprintf('../Results/averages%d.csv',sw));
         end
         target = 120*(sun/19)^(1/18)*10.5*sun*18/19;
         steady = mean(avg(521:600,:),1);
@@ -40,5 +40,5 @@ for sw = 0:1
 end
 assert(max(abs(summary(1:3,5)-summary(4:6,5)))<1);
 writetable(array2table(summary,'VariableNames', ...
-    {'switching','sun_pu','ideal_mpp_W','pv_W','output_W','tracking','efficiency','peak_A'}),'sweep.csv');
+    {'switching','sun_pu','ideal_mpp_W','pv_W','output_W','tracking','efficiency','peak_A'}),'../Results/sweep.csv');
 end

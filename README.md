@@ -4,22 +4,22 @@
 
 Simulink model with MPPT and irradiance sweeps.
 
-![Project output](response.png)
+![Project output](Results/response.png)
 
 Simulation only; no physical converter test.
 
 ## Project files
 
-[Simulink model](SolarGrid.slx) · [MATLAB scripts](plant.m) · [Results](sweep.csv) · [Validation](sweep.log)
+[Simulink model](MATLAB/SolarGrid.slx) · [MATLAB scripts](MATLAB/plant.m) · [Results](Results/sweep.csv) · [Validation](Results/sweep.log)
 
 <details>
 <summary>Technical notes and reproduction instructions</summary>
 
 Abul Bashar Foysal · 1 kW class PV boost study for a 190 V DC sink
 
-Run `matlab -batch "validate_model"` with Simulink R2024a to exercise the saved diagram. Use `matlab -batch "run_study"` in a working copy to generate SolarGrid_candidate.slx from plant.m and refresh the two original traces. The generator leaves SolarGrid.slx intact. The averaged mode uses fractional conduction. Switching mode resolves a 50 kHz period into 20 steps and carries rounding error into the next period to preserve mean duty. The original trace0.csv and trace1.csv columns are time, PV voltage, inductor current, array power, bus voltage, instantaneous output power and requested duty. The 1 ms snapshots alias PWM. Use full-rate means for efficiency.
+From the `MATLAB/` folder, run `matlab -batch "validate_model"` with Simulink R2024a to exercise the saved diagram. Use `matlab -batch "run_study"` in a working copy to generate SolarGrid_candidate.slx from plant.m and refresh the two original traces. The generator leaves SolarGrid.slx intact. The averaged mode uses fractional conduction. Switching mode resolves a 50 kHz period into 20 steps and carries rounding error into the next period to preserve mean duty. The original trace0.csv and trace1.csv columns are time, PV voltage, inductor current, array power, bus voltage, instantaneous output power and requested duty. The 1 ms snapshots alias PWM. Use full-rate means for efficiency.
 
-![Simulation](response.png)
+![Simulation](Results/response.png)
 
 ## Design basis
 A synthetic series string has 120 V open circuit and 10.5 A short circuit at reference irradiance. I = 10.5 max(0, G − (V/120)^18). Differentiating VI gives Vmpp = 120(G/19)^(1/18), about 102 V at G=1 and 99 V at G=0.6. The reference peak is about 1.01 kW. No measured module or temperature curve is assumed. At 0.3 s irradiance falls from 1000 to 600 W/m². Perturb and observe compares 20 ms energy windows and steps duty by 0.005. A cloud transient can reverse the search.
@@ -29,11 +29,11 @@ Nominal duty ≈ 1−102/190 = 0.463. For 1 A ripple, L ≥ Vin D/(f ΔI) = 0.94
 
 Simulation only. A physical converter would require independently validated isolation, disconnect, precharge, overcurrent shutdown, overvoltage clamping, reverse polarity protection and thermal limits. No grid connection or inverter is modeled.
 
-[Simulink model](SolarGrid.slx) · [Simulation results](simulation.log)
+[Simulink model](MATLAB/SolarGrid.slx) · [Simulation results](Results/simulation.log)
 
 ### Tracking versus conversion
 
-[Six simulation runs](sweep.csv) · [Averaged model](averages0.csv) · [Switched model](averages1.csv) · [MATLAB validation output](sweep.log)
+[Six simulation runs](Results/sweep.csv) · [Averaged model](Results/averages0.csv) · [Switched model](Results/averages1.csv) · [MATLAB validation output](Results/sweep.log)
 
 Both models start at reference irradiance. At 0.3 s the normalized input changes to 0.6 or 0.8, or remains at 1.0 as a control case. Each row below covers the last 80 ms of the switched run. Tracking compares PV power to the analytical maximum. Conversion compares bus power to PV power.
 
@@ -47,6 +47,6 @@ Use averages0.csv and averages1.csv for power analysis. Each row averages all 10
 
 ## Source checks
 
-Install Python 3.12 or later. Run `python -m unittest discover -v` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.
+Install Python 3.12 or later. From the repository root, run `python -m unittest discover -s Tests -v` in this directory. The [GitHub workflow](.github/workflows/checks.yml) runs the same host checks. Hardware verification is separate.
 
 </details>

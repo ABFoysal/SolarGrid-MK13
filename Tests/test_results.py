@@ -1,8 +1,10 @@
 """Validate exported results without MATLAB. Does not simulate the plant."""
 import csv,math,statistics,unittest,zipfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
 
 def read(name):
-    with open(name) as f:return [{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
+    with open(ROOT / 'Results' / name) as f:return [{k:float(v) for k,v in row.items()} for row in csv.DictReader(f)]
 
 class Study(unittest.TestCase):
     def test_sweep(self):
@@ -29,4 +31,4 @@ class Study(unittest.TestCase):
                 for key in ('pv_W','output_W'):
                     self.assertAlmostEqual(statistics.mean(r[key] for r in group),reference[key],delta=2)
     def test_archive(self):
-        with zipfile.ZipFile('SolarGrid.slx') as z:self.assertIsNone(z.testzip())
+        with zipfile.ZipFile(ROOT / 'MATLAB' / 'SolarGrid.slx') as z:self.assertIsNone(z.testzip())
